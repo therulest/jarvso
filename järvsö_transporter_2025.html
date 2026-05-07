@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Järvsö — Transporter sommaren 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --surface: #ffffff;
+    --border: #ddd9d0;
+    --text: #1a1a18;
+    --muted: #7a7870;
+    --järvsö: #0f6e56;
+    --ljusdal: #185fa5;
+    --vallsta: #854f0b;
+    --arbrå: #993c1d;
+    --tallåsen: #534ab7;
+    --kylt: #1D9E75;
+    --fryst: #378ADD;
+    --mon: #e6f1fb;
+    --mon-t: #0c447c;
+    --tue: #eaf3de;
+    --tue-t: #27500a;
+    --thu: #faeeda;
+    --thu-t: #633806;
+    --fri: #faece7;
+    --fri-t: #712b13;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    min-height: 100vh;
+  }
+  header {
+    background: var(--text);
+    color: #fff;
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: flex-end;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  header p {
+    font-size: 12px;
+    color: #aaa;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .main { padding: 1.5rem 2rem; max-width: 1200px; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1rem;
+    border-radius: 4px;
+  }
+  .card-label {
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .card-val {
+    font-size: 1.6rem;
+    font-weight: 300;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text);
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    align-items: center;
+  }
+  select, input[type="text"] {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+  }
+  select:focus, input:focus { border-color: #888; }
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .leg { display: flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 2px; }
+  .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: var(--text);
+    color: #fff;
+    text-align: left;
+    padding: 9px 12px;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+  }
+  thead th:hover { background: #333; }
+  thead th.sorted { color: #7dd3b8; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #f9f7f3; }
+  tbody tr.date-group-start td:first-child { border-top: 2px solid var(--border); }
+  td { padding: 7px 12px; vertical-align: middle; }
+  td.num { text-align: right; font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+  td.date-cell {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    white-space: nowrap;
+    color: var(--muted);
+    min-width: 100px;
+  }
+  td.date-cell.show { color: var(--text); font-weight: 500; }
+  .day-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .ort-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .bar-cell { display: flex; align-items: center; gap: 6px; }
+  .bar { height: 7px; border-radius: 2px; min-width: 2px; }
+  .bar-kylt { background: var(--kylt); }
+  .bar-fryst { background: var(--fryst); }
+  .bar-val { font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--muted); min-width: 30px; }
+  tfoot td {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    background: var(--bg);
+    border-top: 2px solid var(--border);
+    padding: 9px 12px;
+  }
+  tfoot td.num { text-align: right; }
+  .empty { text-align: center; padding: 3rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+  footer { padding: 2rem; color: var(--muted); font-size: 11px; font-family: 'IBM Plex Mono', monospace; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Järvsö<br>Transporter 2025</h1>
+    <p>Sommarsäsongen · Jun–Aug · 946 leveranser</p>
+  </div>
+</header>
+
+<div class="main">
+  <div class="cards" id="summaryCards"></div>
+
+  <div class="controls">
+    <select id="dagFilter">
+      <option value="">Alla dagar</option>
+      <option>Måndag</option>
+      <option>Tisdag</option>
+      <option>Torsdag</option>
+      <option>Fredag</option>
+    </select>
+    <select id="ortFilter">
+      <option value="">Alla orter</option>
+      <option>JÄRVSÖ</option>
+      <option>LJUSDAL</option>
+      <option>VALLSTA</option>
+      <option>ARBRÅ</option>
+      <option>TALLÅSEN</option>
+    </select>
+    <input type="text" id="datumFilter" placeholder="Filtrera datum (t.ex. 07-08)" style="width:200px">
+  </div>
+
+  <div class="legend">
+    <span class="leg"><span class="leg-dot" style="background:var(--kylt)"></span>Kylt m³</span>
+    <span class="leg"><span class="leg-dot" style="background:var(--fryst)"></span>Fryst m³</span>
+    <span class="leg"><span class="leg-dot" style="background:var(--järvsö)"></span>Järvsö</span>
+    <span class="leg"><span class="leg-dot" style="background:var(--ljusdal)"></span>Ljusdal</span>
+    <span class="leg"><span class="leg-dot" style="background:var(--vallsta)"></span>Vallsta</span>
+    <span class="leg"><span class="leg-dot" style="background:var(--arbrå)"></span>Arbrå</span>
+    <span class="leg"><span class="leg-dot" style="background:var(--tallåsen)"></span>Tallåsen</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortBy('datum')" id="th-datum">Datum</th>
+          <th onclick="sortBy('dag')" id="th-dag">Dag</th>
+          <th onclick="sortBy('ort')" id="th-ort">Ort</th>
+          <th onclick="sortBy('stopp')" id="th-stopp" style="text-align:right">Stopp</th>
+          <th onclick="sortBy('vikt')" id="th-vikt" style="text-align:right">Vikt kg</th>
+          <th onclick="sortBy('kylt')" id="th-kylt">Kylt m³</th>
+          <th onclick="sortBy('fryst')" id="th-fryst">Fryst m³</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+      <tfoot id="tfoot"></tfoot>
+    </table>
+  </div>
+</div>
+
+<footer>Järvsö · Martin &amp; Servera + Sorunda · Data: sommaren 2025</footer>
+
+<script>
+const DATA = [
+["2025-06-02","Måndag","JÄRVSÖ",6,2455,12.0,4.5],
+["2025-06-02","Måndag","LJUSDAL",4,1600,6.0,3.8],
+["2025-06-02","Måndag","TALLÅSEN",1,91,1.0,0.3],
+["2025-06-02","Måndag","VALLSTA",1,463,3.0,0.3],
+["2025-06-03","Tisdag","ARBRÅ",3,1377,6.0,3.0],
+["2025-06-03","Tisdag","JÄRVSÖ",9,2482,11.2,4.8],
+["2025-06-03","Tisdag","LJUSDAL",11,2026,15.0,6.5],
+["2025-06-03","Tisdag","VALLSTA",4,1089,7.0,2.3],
+["2025-06-05","Torsdag","ARBRÅ",4,1509,6.0,2.3],
+["2025-06-05","Torsdag","JÄRVSÖ",10,2429,16.0,4.9],
+["2025-06-05","Torsdag","LJUSDAL",14,4163,27.0,11.6],
+["2025-06-05","Torsdag","TALLÅSEN",1,47,1.0,0.3],
+["2025-06-05","Torsdag","VALLSTA",3,2153,10.0,1.5],
+["2025-06-09","Måndag","JÄRVSÖ",6,2506,13.0,4.3],
+["2025-06-09","Måndag","LJUSDAL",7,1268,7.0,4.8],
+["2025-06-09","Måndag","TALLÅSEN",2,66,1.0,0.0],
+["2025-06-09","Måndag","VALLSTA",1,529,4.0,0.8],
+["2025-06-10","Tisdag","ARBRÅ",4,1121,7.0,2.2],
+["2025-06-10","Tisdag","JÄRVSÖ",15,3117,19.0,6.8],
+["2025-06-10","Tisdag","LJUSDAL",10,2006,17.0,3.7],
+["2025-06-10","Tisdag","VALLSTA",5,1363,9.0,2.0],
+["2025-06-12","Torsdag","ARBRÅ",1,236,2.0,0.0],
+["2025-06-12","Torsdag","JÄRVSÖ",7,1467,8.5,4.7],
+["2025-06-12","Torsdag","LJUSDAL",15,2290,21.5,2.9],
+["2025-06-12","Torsdag","VALLSTA",1,498,4.0,1.0],
+["2025-06-13","Fredag","LJUSDAL",9,2363,15.0,7.7],
+["2025-06-13","Fredag","VALLSTA",2,683,2.5,0.8],
+["2025-06-16","Måndag","JÄRVSÖ",6,782,9.0,1.2],
+["2025-06-16","Måndag","LJUSDAL",5,1236,8.0,3.8],
+["2025-06-16","Måndag","TALLÅSEN",1,35,1.0,1.0],
+["2025-06-16","Måndag","VALLSTA",1,635,4.0,1.0],
+["2025-06-17","Tisdag","ARBRÅ",4,1154,6.0,2.0],
+["2025-06-17","Tisdag","JÄRVSÖ",9,2657,16.0,3.5],
+["2025-06-17","Tisdag","LJUSDAL",6,1183,9.0,4.7],
+["2025-06-17","Tisdag","VALLSTA",4,925,6.0,1.3],
+["2025-06-19","Torsdag","ARBRÅ",1,159,0.5,0.3],
+["2025-06-19","Torsdag","JÄRVSÖ",11,3217,24.0,7.3],
+["2025-06-19","Torsdag","LJUSDAL",16,3761,26.5,7.2],
+["2025-06-19","Torsdag","VALLSTA",1,410,2.5,0.3],
+["2025-06-23","Måndag","JÄRVSÖ",6,1206,9.0,5.0],
+["2025-06-23","Måndag","LJUSDAL",4,753,7.0,4.0],
+["2025-06-23","Måndag","VALLSTA",2,381,3.0,1.0],
+["2025-06-24","Tisdag","ARBRÅ",4,1158,7.0,3.0],
+["2025-06-24","Tisdag","JÄRVSÖ",15,3491,20.0,10.4],
+["2025-06-24","Tisdag","LJUSDAL",9,1552,16.0,5.2],
+["2025-06-24","Tisdag","VALLSTA",3,1168,6.0,2.0],
+["2025-06-26","Torsdag","ARBRÅ",2,793,4.0,2.0],
+["2025-06-26","Torsdag","JÄRVSÖ",5,998,12.0,6.0],
+["2025-06-26","Torsdag","LJUSDAL",10,1901,14.0,8.0],
+["2025-06-26","Torsdag","VALLSTA",1,1045,6.0,2.0],
+["2025-06-27","Fredag","LJUSDAL",9,1887,14.0,10.0],
+["2025-06-27","Fredag","VALLSTA",1,598,4.0,1.0],
+["2025-06-30","Måndag","JÄRVSÖ",5,875,6.0,5.0],
+["2025-06-30","Måndag","LJUSDAL",3,556,4.0,3.0],
+["2025-06-30","Måndag","VALLSTA",1,794,4.0,1.0],
+["2025-07-01","Tisdag","ARBRÅ",3,1756,7.0,3.0],
+["2025-07-01","Tisdag","JÄRVSÖ",13,3332,20.0,7.0],
+["2025-07-01","Tisdag","LJUSDAL",9,1444,13.0,7.0],
+["2025-07-01","Tisdag","VALLSTA",3,1350,8.0,3.0],
+["2025-07-03","Torsdag","JÄRVSÖ",8,1975,16.5,3.0],
+["2025-07-03","Torsdag","LJUSDAL",13,3033,15.0,8.0],
+["2025-07-03","Torsdag","VALLSTA",3,1426,10.5,2.0],
+["2025-07-04","Fredag","LJUSDAL",9,1819,15.0,9.0],
+["2025-07-04","Fredag","VALLSTA",1,750,3.0,1.0],
+["2025-07-07","Måndag","JÄRVSÖ",5,1437,12.0,3.0],
+["2025-07-07","Måndag","LJUSDAL",3,699,5.0,3.0],
+["2025-07-07","Måndag","VALLSTA",1,475,4.0,1.0],
+["2025-07-08","Tisdag","ARBRÅ",3,1082,4.5,4.0],
+["2025-07-08","Tisdag","JÄRVSÖ",13,4129,22.5,10.0],
+["2025-07-08","Tisdag","LJUSDAL",9,1399,10.0,7.0],
+["2025-07-08","Tisdag","VALLSTA",3,935,5.0,2.0],
+["2025-07-10","Torsdag","JÄRVSÖ",8,1859,17.0,6.0],
+["2025-07-10","Torsdag","LJUSDAL",12,3526,22.0,12.0],
+["2025-07-10","Torsdag","VALLSTA",1,1040,6.0,0.0],
+["2025-07-11","Fredag","LJUSDAL",9,1530,13.0,9.0],
+["2025-07-11","Fredag","VALLSTA",1,977,4.0,2.0],
+["2025-07-14","Måndag","JÄRVSÖ",3,1378,10.0,4.0],
+["2025-07-14","Måndag","LJUSDAL",2,489,4.0,1.0],
+["2025-07-14","Måndag","VALLSTA",3,749,5.0,1.0],
+["2025-07-15","Tisdag","ARBRÅ",3,879,4.7,1.0],
+["2025-07-15","Tisdag","JÄRVSÖ",14,4142,23.5,6.8],
+["2025-07-15","Tisdag","LJUSDAL",7,1611,11.0,5.5],
+["2025-07-15","Tisdag","VALLSTA",2,1348,7.0,1.8],
+["2025-07-17","Torsdag","ARBRÅ",2,580,2.0,1.3],
+["2025-07-17","Torsdag","JÄRVSÖ",9,2357,18.0,5.3],
+["2025-07-17","Torsdag","LJUSDAL",8,2957,17.5,4.0],
+["2025-07-17","Torsdag","VALLSTA",2,2109,11.5,1.3],
+["2025-07-18","Fredag","JÄRVSÖ",1,1049,5.5,2.0],
+["2025-07-18","Fredag","LJUSDAL",10,1899,10.5,8.2],
+["2025-07-18","Fredag","VALLSTA",1,881,5.5,1.3],
+["2025-07-21","Måndag","JÄRVSÖ",4,1153,6.0,2.0],
+["2025-07-21","Måndag","LJUSDAL",3,679,6.0,1.0],
+["2025-07-21","Måndag","VALLSTA",1,678,1.0,1.0],
+["2025-07-22","Tisdag","ARBRÅ",3,914,4.5,1.8],
+["2025-07-22","Tisdag","JÄRVSÖ",17,4902,31.0,8.8],
+["2025-07-22","Tisdag","LJUSDAL",8,1723,12.0,5.2],
+["2025-07-22","Tisdag","VALLSTA",3,1352,8.0,0.7],
+["2025-07-24","Torsdag","JÄRVSÖ",8,1739,15.0,5.0],
+["2025-07-24","Torsdag","LJUSDAL",10,2994,16.0,3.7],
+["2025-07-24","Torsdag","VALLSTA",1,1260,5.0,1.5],
+["2025-07-25","Fredag","JÄRVSÖ",1,503,4.0,2.5],
+["2025-07-25","Fredag","LJUSDAL",10,2527,15.0,10.2],
+["2025-07-25","Fredag","VALLSTA",1,1309,8.0,2.3],
+["2025-07-28","Måndag","JÄRVSÖ",4,1155,10.0,1.8],
+["2025-07-28","Måndag","LJUSDAL",5,1027,7.0,3.2],
+["2025-07-28","Måndag","VALLSTA",1,1014,5.0,1.0],
+["2025-07-29","Tisdag","ARBRÅ",3,1088,5.5,1.8],
+["2025-07-29","Tisdag","JÄRVSÖ",13,4616,28.5,7.8],
+["2025-07-29","Tisdag","LJUSDAL",9,1492,12.0,4.2],
+["2025-07-29","Tisdag","VALLSTA",3,1011,5.0,1.7],
+["2025-07-31","Torsdag","ARBRÅ",2,565,4.0,1.3],
+["2025-07-31","Torsdag","JÄRVSÖ",10,2069,15.0,6.0],
+["2025-07-31","Torsdag","LJUSDAL",9,2648,17.0,4.5],
+["2025-07-31","Torsdag","VALLSTA",1,992,5.0,2.0],
+["2025-08-01","Fredag","LJUSDAL",8,2193,12.0,8.0],
+["2025-08-01","Fredag","VALLSTA",2,1305,6.1,1.0],
+["2025-08-04","Måndag","JÄRVSÖ",5,948,7.0,1.5],
+["2025-08-04","Måndag","LJUSDAL",5,682,6.0,3.0],
+["2025-08-04","Måndag","VALLSTA",1,788,5.0,1.5],
+["2025-08-05","Tisdag","ARBRÅ",3,976,5.0,1.8],
+["2025-08-05","Tisdag","JÄRVSÖ",13,4500,23.0,11.2],
+["2025-08-05","Tisdag","LJUSDAL",9,1648,13.0,2.9],
+["2025-08-05","Tisdag","VALLSTA",4,2014,8.0,5.3],
+["2025-08-07","Torsdag","ARBRÅ",3,893,4.0,1.8],
+["2025-08-07","Torsdag","JÄRVSÖ",11,2471,12.0,4.7],
+["2025-08-07","Torsdag","LJUSDAL",11,1660,15.0,4.2],
+["2025-08-07","Torsdag","TALLÅSEN",1,58,1.0,0.5],
+["2025-08-07","Torsdag","VALLSTA",2,876,5.0,1.0],
+["2025-08-08","Fredag","JÄRVSÖ",2,1038,7.0,3.0],
+["2025-08-08","Fredag","LJUSDAL",7,1637,8.0,7.0],
+["2025-08-08","Fredag","VALLSTA",1,600,3.0,0.5],
+["2025-08-11","Måndag","JÄRVSÖ",6,1545,11.0,4.7],
+["2025-08-11","Måndag","LJUSDAL",4,1012,7.0,2.3],
+["2025-08-11","Måndag","VALLSTA",1,555,6.0,1.0],
+["2025-08-12","Tisdag","ARBRÅ",4,1140,10.0,2.8],
+["2025-08-12","Tisdag","JÄRVSÖ",12,3687,18.0,6.8],
+["2025-08-12","Tisdag","LJUSDAL",7,1316,9.0,2.7],
+["2025-08-12","Tisdag","VALLSTA",4,1142,7.0,2.2],
+["2025-08-14","Torsdag","JÄRVSÖ",8,1288,8.0,2.5],
+["2025-08-14","Torsdag","LJUSDAL",14,2331,20.0,6.0],
+["2025-08-14","Torsdag","VALLSTA",1,1298,6.0,1.0],
+["2025-08-15","Fredag","LJUSDAL",10,3062,17.4,9.3],
+["2025-08-15","Fredag","VALLSTA",2,633,4.0,0.5],
+["2025-08-18","Måndag","JÄRVSÖ",7,1641,17.0,3.7],
+["2025-08-18","Måndag","LJUSDAL",4,1116,7.0,4.0],
+["2025-08-18","Måndag","VALLSTA",1,474,4.0,1.3],
+["2025-08-19","Tisdag","ARBRÅ",4,1425,7.5,4.0],
+["2025-08-19","Tisdag","JÄRVSÖ",12,3420,18.0,5.3],
+["2025-08-19","Tisdag","LJUSDAL",10,2302,19.0,4.3],
+["2025-08-19","Tisdag","VALLSTA",4,1180,7.5,3.0],
+["2025-08-21","Torsdag","ARBRÅ",3,997,5.0,2.7],
+["2025-08-21","Torsdag","JÄRVSÖ",7,898,6.5,4.3],
+["2025-08-21","Torsdag","LJUSDAL",11,1809,17.0,3.7],
+["2025-08-21","Torsdag","VALLSTA",1,883,4.0,0.5],
+["2025-08-22","Fredag","LJUSDAL",9,3000,15.0,8.0],
+["2025-08-22","Torsdag","ARBRÅ",1,89,1.0,0.3],
+["2025-08-22","Torsdag","JÄRVSÖ",8,510,1.5,1.3],
+["2025-08-25","Måndag","JÄRVSÖ",6,1103,13.0,2.8],
+["2025-08-25","Måndag","LJUSDAL",5,1197,8.0,2.2],
+["2025-08-25","Måndag","VALLSTA",1,137,2.0,0.0],
+["2025-08-26","Tisdag","ARBRÅ",3,1348,7.5,3.0],
+["2025-08-26","Tisdag","JÄRVSÖ",13,2219,18.5,5.5],
+["2025-08-26","Tisdag","LJUSDAL",9,2446,15.0,6.0],
+["2025-08-26","Tisdag","VALLSTA",4,1347,6.5,2.5],
+["2025-08-28","Torsdag","ARBRÅ",1,120,2.0,0.0],
+["2025-08-28","Torsdag","JÄRVSÖ",8,1086,11.0,2.5],
+["2025-08-28","Torsdag","LJUSDAL",13,2334,20.5,4.7],
+["2025-08-28","Torsdag","TALLÅSEN",1,184,1.0,0.3],
+["2025-08-28","Torsdag","VALLSTA",1,730,4.0,1.0],
+["2025-08-29","Fredag","LJUSDAL",9,2583,15.0,8.2],
+["2025-08-29","Fredag","VALLSTA",1,707,5.0,0.5]
+];
+
+const DAY_COLORS = {
+  Måndag:  {bg:'#e6f1fb', color:'#0c447c'},
+  Tisdag:  {bg:'#eaf3de', color:'#27500a'},
+  Torsdag: {bg:'#faeeda', color:'#633806'},
+  Fredag:  {bg:'#faece7', color:'#712b13'}
+};
+const ORT_COLORS = {
+  JÄRVSÖ: '#0f6e56', LJUSDAL: '#185fa5',
+  VALLSTA: '#854f0b', ARBRÅ: '#993c1d', TALLÅSEN: '#534ab7'
+};
+
+let sortCol = 'datum', sortDir = 1;
+
+function getFiltered() {
+  const dag = document.getElementById('dagFilter').value;
+  const ort = document.getElementById('ortFilter').value;
+  const datum = document.getElementById('datumFilter').value.toLowerCase();
+  return DATA.filter(r => {
+    if (dag && r[1] !== dag) return false;
+    if (ort && r[2] !== ort) return false;
+    if (datum && !r[0].includes(datum)) return false;
+    return true;
+  });
+}
+
+function sortData(data) {
+  const idx = {datum:0, dag:1, ort:2, stopp:3, vikt:4, kylt:5, fryst:6}[sortCol] ?? 0;
+  return [...data].sort((a, b) => {
+    const va = a[idx], vb = b[idx];
+    if (typeof va === 'string') return sortDir * va.localeCompare(vb, 'sv');
+    return sortDir * (va - vb);
+  });
+}
+
+function render() {
+  const filtered = getFiltered();
+  const sorted = sortData(filtered);
+  const maxK = Math.max(...sorted.map(r => r[5]), 1);
+  const maxF = Math.max(...sorted.map(r => r[6]), 1);
+  const BAR = 80;
+
+  const totStopp = filtered.reduce((s, r) => s + r[3], 0);
+  const totVikt  = filtered.reduce((s, r) => s + r[4], 0);
+  const totKylt  = filtered.reduce((s, r) => s + r[5], 0);
+  const totFryst = filtered.reduce((s, r) => s + r[6], 0);
+
+  document.getElementById('summaryCards').innerHTML = `
+    <div class="card"><div class="card-label">Stopp totalt</div><div class="card-val">${totStopp}</div></div>
+    <div class="card"><div class="card-label">Vikt totalt</div><div class="card-val">${Math.round(totVikt).toLocaleString('sv')}<span style="font-size:.9rem;color:#888"> kg</span></div></div>
+    <div class="card"><div class="card-label">Kylt totalt</div><div class="card-val">${totKylt.toFixed(1)}<span style="font-size:.9rem;color:#888"> m³</span></div></div>
+    <div class="card"><div class="card-label">Fryst totalt</div><div class="card-val">${totFryst.toFixed(1)}<span style="font-size:.9rem;color:#888"> m³</span></div></div>
+    <div class="card"><div class="card-label">Rader</div><div class="card-val">${sorted.length}</div></div>
+  `;
+
+  ['datum','dag','ort','stopp','vikt','kylt','fryst'].forEach(c => {
+    const el = document.getElementById('th-' + c);
+    if (el) el.classList.toggle('sorted', c === sortCol);
+  });
+
+  let rows = '';
+  let prevDate = '';
+  sorted.forEach(r => {
+    const [datum, dag, ort, stopp, vikt, kylt, fryst] = r;
+    const dc = DAY_COLORS[dag] || {bg:'#eee', color:'#333'};
+    const oc = ORT_COLORS[ort] || '#888';
+    const dateChanged = datum !== prevDate;
+    prevDate = datum;
+    const kw = Math.round((kylt / maxK) * BAR);
+    const fw = Math.round((fryst / maxF) * BAR);
+    rows += `<tr class="${dateChanged ? 'date-group-start' : ''}">
+      <td class="date-cell ${dateChanged ? 'show' : ''}">${dateChanged ? datum : ''}</td>
+      <td><span class="day-badge" style="background:${dc.bg};color:${dc.color}">${dag}</span></td>
+      <td><span class="ort-tag" style="background:${oc}20;color:${oc};border:1px solid ${oc}44">${ort}</span></td>
+      <td class="num">${stopp}</td>
+      <td class="num">${Math.round(vikt).toLocaleString('sv')}</td>
+      <td><div class="bar-cell"><div class="bar bar-kylt" style="width:${kw}px"></div><span class="bar-val">${kylt.toFixed(1)}</span></div></td>
+      <td><div class="bar-cell"><div class="bar bar-fryst" style="width:${fw}px"></div><span class="bar-val">${fryst.toFixed(1)}</span></div></td>
+    </tr>`;
+  });
+
+  document.getElementById('tbody').innerHTML = rows || `<tr><td colspan="7" class="empty">Inga rader matchar filtret</td></tr>`;
+  document.getElementById('tfoot').innerHTML = `<tr>
+    <td colspan="3" style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#888">Summa</td>
+    <td class="num">${totStopp}</td>
+    <td class="num">${Math.round(totVikt).toLocaleString('sv')}</td>
+    <td><div class="bar-cell"><div class="bar bar-kylt" style="width:${BAR}px"></div><span class="bar-val" style="font-weight:500">${totKylt.toFixed(1)}</span></div></td>
+    <td><div class="bar-cell"><div class="bar bar-fryst" style="width:${BAR}px"></div><span class="bar-val" style="font-weight:500">${totFryst.toFixed(1)}</span></div></td>
+  </tr>`;
+}
+
+function sortBy(col) {
+  if (sortCol === col) sortDir *= -1;
+  else { sortCol = col; sortDir = 1; }
+  render();
+}
+
+document.getElementById('dagFilter').onchange = render;
+document.getElementById('ortFilter').onchange = render;
+document.getElementById('datumFilter').oninput = render;
+
+render();
+</script>
+</body>
+</html>
